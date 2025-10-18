@@ -1,73 +1,135 @@
-# Welcome to your Lovable project
+# ChatBot Builder
 
-## Project info
+Create, customize, and deploy AI-powered chatbots for your business in minutes. No coding required.
 
-**URL**: https://lovable.dev/projects/409619e7-5685-42b5-8c26-7ebed3644efa
+## Features
 
-## How can I edit this code?
+- **Industry Templates**: Pre-built templates for law firms, real estate, news sites, and social media platforms
+- **Real-time Preview**: See changes to your chatbot instantly as you customize it
+- **Easy Deployment**: One-click copy deployment code to add your chatbot to any website
+- **Chatbot Management**: Dashboard to manage all your chatbots in one place
+- **Customization Options**: Personalize your chatbot's name, welcome message, and color scheme
 
-There are several ways of editing your application.
+## Getting Started
 
-**Use Lovable**
+### Prerequisites
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/409619e7-5685-42b5-8c26-7ebed3644efa) and start prompting.
+- Node.js & npm installed
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+### Installation
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
+# Clone the repository
 git clone <YOUR_GIT_URL>
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# Navigate to the project directory
+cd swift-bot-builder
 
-# Step 3: Install the necessary dependencies.
-npm i
+# Install dependencies
+npm install
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Start the development server
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## Project Structure
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```
+src/
+├── components/     # Reusable UI components
+├── hooks/          # Custom React hooks
+├── integrations/   # Third-party service integrations
+├── lib/            # Utility functions
+├── pages/          # Page components
+└── App.tsx         # Main application component
+```
 
-**Use GitHub Codespaces**
+## Technologies Used
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- **Vite**: Fast build tool and development server
+- **React**: Frontend library for building user interfaces
+- **TypeScript**: Typed superset of JavaScript
+- **Supabase**: Backend-as-a-Service for database and authentication
+- **shadcn/ui**: Component library built on Tailwind CSS
+- **Tailwind CSS**: Utility-first CSS framework
 
-## What technologies are used for this project?
+## Deployment
 
-This project is built with:
+1. Create your chatbot using the builder interface
+2. Customize the name, welcome message, and color scheme
+3. Copy the deployment code from the "Deployment Code" section
+4. Paste the code just before the closing `</body>` tag on your website
+5. Your chatbot will appear on your site immediately
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Supabase Integration
 
-## How can I deploy this project?
+This project uses Supabase for:
+- User authentication (sign up, sign in, session management)
+- Database storage for chatbot configurations
+- Row Level Security (RLS) to ensure users can only access their own data
 
-Simply open [Lovable](https://lovable.dev/projects/409619e7-5685-42b5-8c26-7ebed3644efa) and click on Share -> Publish.
+## Contributing
 
-## Can I connect a custom domain to my Lovable project?
+1. Fork the repository
+2. Create a new branch for your feature
+3. Make your changes
+4. Submit a pull request
 
-Yes, you can!
+## License
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+This project is licensed under the MIT License.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## Application Pages
+
+### Home Page (`/`)
+- Create new chatbots using industry templates
+- Customize chatbot name, welcome message, and primary color
+- Preview chatbot in real-time
+- Copy deployment code for website integration
+
+### Dashboard Page (`/dashboard`)
+- View all created chatbots
+- Search and filter chatbots
+- Activate/deactivate chatbots
+- Edit existing chatbots
+- Delete chatbots
+
+### Edit Chatbot Page (`/edit/:id`)
+- Modify existing chatbot configurations
+- Update name, welcome message, and color scheme
+- Preview changes in real-time
+- Copy updated deployment code
+
+### Authentication Page (`/auth`)
+- Sign up for a new account
+- Sign in to existing account
+- Secure user authentication with Supabase
+
+## Database Schema
+
+The application uses a Supabase PostgreSQL database with the following tables:
+
+### `chatbots` Table
+- `id`: UUID (Primary Key)
+- `user_id`: UUID (Foreign Key to auth.users)
+- `name`: TEXT (Chatbot name)
+- `template_id`: TEXT (Industry template identifier)
+- `welcome_message`: TEXT (Initial message when chat starts)
+- `primary_color`: TEXT (Hex color code for chatbot styling)
+- `is_active`: BOOLEAN (Whether chatbot is active)
+- `created_at`: TIMESTAMP (Creation timestamp)
+- `updated_at`: TIMESTAMP (Last update timestamp)
+
+### `profiles` Table
+- `id`: UUID (Primary Key)
+- `user_id`: UUID (Foreign Key to auth.users)
+- `display_name`: TEXT (User's display name)
+- `avatar_url`: TEXT (URL to user's avatar image)
+- `created_at`: TIMESTAMP (Creation timestamp)
+- `updated_at`: TIMESTAMP (Last update timestamp)
+
+### `user_roles` Table
+- `id`: UUID (Primary Key)
+- `user_id`: UUID (Foreign Key to auth.users)
+- `role`: app_role ENUM (User role: admin, moderator, user)
+- `created_at`: TIMESTAMP (Creation timestamp)
