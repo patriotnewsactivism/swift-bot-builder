@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Copy, Check } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
+import { generateDeploymentCode } from "@/lib/chatbotUtils";
 
 interface DeploymentCodeProps {
   botName: string;
@@ -12,14 +13,7 @@ const DeploymentCode = ({ botName }: DeploymentCodeProps) => {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
 
-  const code = `<!-- Add this to your website -->
-<script src="https://chatbot.ai/embed.js"></script>
-<script>
-  ChatBot.init({
-    botId: "${botName.toLowerCase().replace(/\s+/g, '-')}",
-    position: "bottom-right"
-  });
-</script>`;
+  const code = generateDeploymentCode(botName);
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(code);

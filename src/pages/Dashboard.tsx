@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Play, Pause, BarChart3, Search } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import { Input } from "@/components/ui/input";
+import { getChatbotStats, formatDate } from "@/lib/chatbotUtils";
 
 type Chatbot = Database["public"]["Tables"]["chatbots"]["Row"];
 
@@ -19,33 +20,10 @@ const Dashboard = () => {
   const [filteredChatbots, setFilteredChatbots] = useState<Chatbot[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  
+  const stats = getChatbotStats(chatbots);
 
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate("/auth");
-    }
-  }, [user, loading, navigate]);
-
-  useEffect(() => {
-    if (user) {
-      fetchChatbots();
-    }
-  }, [user]);
-
-  useEffect(() => {
-    // Filter chatbots based on search term
-    if (!searchTerm) {
-      setFilteredChatbots(chatbots);
-    } else {
-      const filtered = chatbots.filter(chatbot => 
-        chatbot.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        chatbot.template_id.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-      setFilteredChatbots(filtered);
-    }
-  }, [searchTerm, chatbots]);
-
-  const fetchChatbots = async () => {
+  const fetchChatbots = useCallback(async () => {
     if (!user) return;
     
     setIsLoading(true);
@@ -66,7 +44,32 @@ const Dashboard = () => {
       setFilteredChatbots(data || []);
     }
     setIsLoading(false);
-  };
+  }, [user, toast]);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/auth");
+    }
+  }, [user, loading, navigate]);
+
+  useEffect(() => {
+    if (user) {
+      fetchChatbots();
+    }
+  }, [user, fetchChatbots]);
+
+  useEffect(() => {
+    // Filter chatbots based on search term
+    if (!searchTerm) {
+      setFilteredChatbots(chatbots);
+    } else {
+      const filtered = chatbots.filter(chatbot => 
+        chatbot.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        chatbot.template_id.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      setFilteredChatbots(filtered);
+    }
+  }, [searchTerm, chatbots]);
 
   const handleDeleteChatbot = async (id: string) => {
     const { error } = await supabase
@@ -165,7 +168,7 @@ const Dashboard = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Total Chatbots</p>
-                <p className="text-2xl font-bold">{chatbots.length}</p>
+                <p className="text-2xl font-bold">{stats.total}</p>
               </div>
             </div>
           </Card>
@@ -177,7 +180,7 @@ const Dashboard = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Active Chatbots</p>
-                <p className="text-2xl font-bold">{chatbots.filter(c => c.is_active).length}</p>
+                <p className="text-2xl font-bold">{stats.active}</p>
               </div>
             </div>
           </Card>
@@ -189,7 +192,7 @@ const Dashboard = () => {
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Inactive Chatbots</p>
-                <p className="text-2xl font-bold">{chatbots.filter(c => !c.is_active).length}</p>
+                <p className="text-2xl font-bold">{stats.inactive}</p>
               </div>
             </div>
           </Card>
@@ -249,7 +252,7 @@ const Dashboard = () => {
                   </div>
                   
                   <span className="text-xs text-muted-foreground">
-                    {new Date(chatbot.created_at).toLocaleDateString()}
+                    {formatDate(chatbot.created_at)}
                   </span>
                 </div>
                 

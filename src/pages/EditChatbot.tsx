@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Copy, Check, Save, Bot } from "lucide-react";
 import ChatbotPreview from "@/components/ChatbotPreview";
 import type { Database } from "@/integrations/supabase/types";
+import { generateDeploymentCode } from "@/lib/chatbotUtils";
 
 type Chatbot = Database["public"]["Tables"]["chatbots"]["Row"];
 
@@ -28,19 +29,7 @@ const EditChatbot = () => {
   const [welcomeMessage, setWelcomeMessage] = useState("");
   const [primaryColor, setPrimaryColor] = useState("#b91c1c");
 
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate("/auth");
-    }
-  }, [user, loading, navigate]);
-
-  useEffect(() => {
-    if (user && id) {
-      fetchChatbot();
-    }
-  }, [user, id]);
-
-  const fetchChatbot = async () => {
+  const fetchChatbot = useCallback(async () => {
     if (!user || !id) return;
     
     const { data, error } = await supabase
@@ -64,7 +53,19 @@ const EditChatbot = () => {
       setPrimaryColor(data.primary_color);
     }
     setIsLoading(false);
-  };
+  }, [user, id, toast, navigate]);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/auth");
+    }
+  }, [user, loading, navigate]);
+
+  useEffect(() => {
+    if (user && id) {
+      fetchChatbot();
+    }
+  }, [user, id, fetchChatbot]);
 
   const handleSave = async () => {
     if (!user || !id || !chatbot) return;
@@ -94,14 +95,7 @@ const EditChatbot = () => {
   };
 
   const copyToClipboard = () => {
-    const code = `<!-- Add this to your website -->
-<script src="https://chatbot.ai/embed.js"></script>
-<script>
-  ChatBot.init({
-    botId: "${botName.toLowerCase().replace(/\s+/g, '-')}",
-    position: "bottom-right"
-  });
-</script>`;
+    const code = generateDeploymentCode(botName);
     
     navigator.clipboard.writeText(code);
     setCopied(true);
@@ -216,14 +210,7 @@ const EditChatbot = () => {
                 </Button>
               </div>
               <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm">
-                <code>{`<!-- Add this to your website -->
-<script src="https://chatbot.ai/embed.js"></script>
-<script>
-  ChatBot.init({
-    botId: "${botName.toLowerCase().replace(/\s+/g, '-')}",
-    position: "bottom-right"
-  });
-</script>`}</code>
+                <code>{generateDeploymentCode(botName)}</code>
               </pre>
               <div className="mt-4 text-sm text-muted-foreground">
                 <p className="mb-2">To deploy your chatbot:</p>
