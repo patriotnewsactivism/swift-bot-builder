@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Sparkles, Scale, Home, Newspaper, MessageCircle } from "lucide-react";
+import { Sparkles, Scale, Home, Newspaper, MessageCircle, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import TemplateCard from "@/components/TemplateCard";
 import ChatbotPreview from "@/components/ChatbotPreview";
 import ConfigPanel from "@/components/ConfigPanel";
@@ -43,10 +47,19 @@ const templates = [
 ];
 
 const Index = () => {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
   const [selectedTemplate, setSelectedTemplate] = useState(templates[0]);
   const [botName, setBotName] = useState(templates[0].defaultName);
   const [welcomeMessage, setWelcomeMessage] = useState(templates[0].defaultMessage);
-  const [primaryColor, setPrimaryColor] = useState('#a855f7');
+  const [primaryColor, setPrimaryColor] = useState('#b91c1c');
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate('/auth');
+    }
+  }, [user, loading, navigate]);
 
   const handleTemplateSelect = (template: typeof templates[0]) => {
     setSelectedTemplate(template);
@@ -54,8 +67,57 @@ const Index = () => {
     setWelcomeMessage(template.defaultMessage);
   };
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    toast({
+      title: 'Signed out',
+      description: 'You have been signed out successfully.',
+    });
+    navigate('/auth');
+  };
+
+  const handleSaveChatbot = async () => {
+    if (!user) return;
+
+    const { error } = await supabase.from('chatbots').insert({
+      user_id: user.id,
+      name: botName,
+      template_id: selectedTemplate.id,
+      welcome_message: welcomeMessage,
+      primary_color: primaryColor,
+    });
+
+    if (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to save chatbot configuration.',
+        variant: 'destructive',
+      });
+    } else {
+      toast({
+        title: 'Success!',
+        description: 'Your chatbot configuration has been saved.',
+      });
+    }
+  };
+
+  if (loading) {
+    return <div className="min-h-screen bg-background flex items-center justify-center">Loading...</div>;
+  }
+
   return (
     <div className="min-h-screen bg-background">
+      {/* Header with Sign Out */}
+      <header className="border-b border-border">
+        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+          <h2 className="text-xl font-bold">Chatbot Builder</h2>
+          <Button variant="outline" onClick={handleSignOut}>
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
+      </header>
+
       {/* Hero Section */}
       <section className="relative overflow-hidden">
         <div 
@@ -84,8 +146,8 @@ const Index = () => {
             </p>
             
             <div className="flex gap-4 justify-center">
-              <Button size="lg" className="bg-primary hover:bg-primary/90">
-                Get Started Free
+              <Button size="lg" onClick={handleSaveChatbot}>
+                Save Configuration
               </Button>
               <Button size="lg" variant="outline">
                 Watch Demo
@@ -154,8 +216,8 @@ const Index = () => {
           <p className="text-xl text-muted-foreground">
             Join thousands of businesses using AI chatbots to automate customer engagement
           </p>
-          <Button size="lg" className="bg-primary hover:bg-primary/90">
-            Start Building Now
+          <Button size="lg" onClick={handleSaveChatbot}>
+            Save Your Chatbot
           </Button>
         </div>
       </section>
